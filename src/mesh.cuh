@@ -20,6 +20,9 @@ struct MeshView {
   int *num_tris;
   int max_points;
   int max_tris;
+  double min_angle; // target minimum angle (degrees)
+  int max_walk;     // obtuse-walk step limit
+  int max_batch;    // bad triangles handled per round
 };
 
 struct HostMesh {
