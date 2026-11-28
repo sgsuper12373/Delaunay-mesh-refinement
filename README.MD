@@ -16,4 +16,5 @@ CPU baseline (Triangle): `cd baselines && make test`.
 
 - The GPU code in `src/` assumes its input is already a Delaunay triangulation (for now, the grid that `main.cu` builds). It refines that mesh; it does not triangulate points itself.
 - At 30°, refinement is not proven to terminate.
-- Refinement stops after `MAX_ROUNDS` (1000, set in `src/kernels.cuh`), even if bad triangles remain. Large inputs may not converge in time; the default `./dmr` (200 x 200) reaches the limit with a few bad triangles left. Raise `MAX_ROUNDS` for such inputs.
+- Refinement stops after `--max-rounds` (default 1000), even if bad triangles remain. Large inputs may not converge in time; raise `--max-rounds` for such inputs.
+- Parameters can be overridden on the command line (`./dmr --help`-style usage is printed on a bad argument): `--angle`, `--max-rounds`, `--max-batch`, `--max-walk`, `--capacity`. `MAX_CAVITY` sizes arrays, so it is compile-time: `make dmr CXXDEFS=-DMAX_CAVITY=64`.
