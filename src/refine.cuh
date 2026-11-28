@@ -26,7 +26,8 @@ struct RefineStats
     bool out_of_room = false;
 };
 
-inline RefineStats refine(HostMesh &mesh, int max_points, int max_tris)
+inline RefineStats refine(HostMesh &mesh, int max_points, int max_tris,
+                          const RefineParams &prm = RefineParams())
 {
     int num_points = mesh.points.size();
     int num_tris = mesh.tris.size();
@@ -41,16 +42,19 @@ inline RefineStats refine(HostMesh &mesh, int max_points, int max_tris)
     MeshView m{};
     m.max_points = max_points;
     m.max_tris = max_tris;
+    m.min_angle = prm.min_angle;
+    m.max_walk = prm.max_walk;
+    m.max_batch = prm.max_batch;
     int *bad, *owner, *counter;
     Cavity *cavities;
     CUDA_CHECK(cudaMalloc(&m.points, sizeof(Point) * max_points));
     CUDA_CHECK(cudaMalloc(&m.tris, sizeof(Triangle) * max_tris));
     CUDA_CHECK(cudaMalloc(&m.num_points, sizeof(int)));
     CUDA_CHECK(cudaMalloc(&m.num_tris, sizeof(int)));
-    CUDA_CHECK(cudaMalloc(&bad, sizeof(int) * MAX_BATCH));
+    CUDA_CHECK(cudaMalloc(&bad, sizeof(int) * prm.max_batch));
     CUDA_CHECK(cudaMalloc(&owner, sizeof(int) * max_tris));
     CUDA_CHECK(cudaMalloc(&counter, sizeof(int)));
-    CUDA_CHECK(cudaMalloc(&cavities, sizeof(Cavity) * MAX_BATCH));
+    CUDA_CHECK(cudaMalloc(&cavities, sizeof(Cavity) * prm.max_batch));
 
     // Copy initial mesh to device
     CUDA_CHECK(cudaMemcpy(m.points, mesh.points.data(), sizeof(Point) * num_points, cudaMemcpyHostToDevice));
@@ -74,7 +78,7 @@ inline RefineStats refine(HostMesh &mesh, int max_points, int max_tris)
 
         // Fix a batch
         int room = std::min(max_points - num_points, (max_tris - num_tris) / 2);
-        int batch = std::min({stats.bad_left, MAX_BATCH, room});
+        int batch = std::min({stats.bad_left, prm.max_batch, room});
         if (batch <= 0)
         {
             stats.out_of_room = true;
@@ -100,7 +104,7 @@ inline RefineStats refine(HostMesh &mesh, int max_points, int max_tris)
         printf("round %3d: %7d bad, %6d inserted, %8d triangles\n",
                stats.rounds, stats.bad_left, added, num_tris);
 
-        if (added == 0 || stats.rounds == MAX_ROUNDS)
+        if (added == 0 || stats.rounds == prm.max_rounds)
             break;
     }
 

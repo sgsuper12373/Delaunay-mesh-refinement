@@ -3,12 +3,19 @@
 #include <climits>
 #include <cuda_runtime.h>
 
-constexpr double MIN_ANGLE = 30.0;
-constexpr int MAX_CAVITY = 32;
+// Compile-time only sizes the per-cavity arrays (build with -DMAX_CAVITY=64 to change)
+#ifndef MAX_CAVITY
+#define MAX_CAVITY 32
+#endif
 constexpr int MAX_EDGES = MAX_CAVITY + 2;
-constexpr int MAX_WALK = 256; // obtuse walk
-constexpr int MAX_BATCH = 1 << 16;
-constexpr int MAX_ROUNDS = 1000;
+
+// Runtime parameters (removed old constexpr)
+struct RefineParams {
+  double min_angle = 30.0;  // a triangle with a smaller angle is "bad"
+  int max_walk = 256;       // obtuse walk step limit
+  int max_batch = 1 << 16;  // bad triangles fixed per round
+  int max_rounds = 1000;    // stop after this many rounds
+};
 
 // It can be a triangle or a segment
 struct Element {
@@ -73,11 +80,11 @@ __global__ void find_bad(MeshView m, int *bad, int *num_bad) {
 
   double angle =
       min_angle_deg(vertex(m, t, 0), vertex(m, t, 1), vertex(m, t, 2));
-  if (angle >= MIN_ANGLE)
+  if (angle >= m.min_angle)
     return;
 
   int slot = atomicAdd(num_bad, 1);
-  if (slot < MAX_BATCH)
+  if (slot < m.max_batch)
     bad[slot] = t;
 }
 
@@ -108,7 +115,7 @@ __global__ void claim(const Cavity *cavities, int num, int *owner) {
 // or we hit a boundary edge (a segment)
 __device__ inline bool pick_element(const MeshView &m, int t, Element *e) {
   *e = Element{t, -1};
-  for (int step = 0; step < MAX_WALK; ++step) {
+  for (int step = 0; step < m.max_walk; ++step) {
     int k = -1;
     for (int i = 0; i < 3; ++i) {
       Point p = vertex(m, e->tri, i);
