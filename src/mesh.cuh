@@ -1,7 +1,11 @@
 #pragma once
 #include "geometry.cuh"
+#include <algorithm>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <map>
+#include <string>
 #include <vector>
 
 struct Triangle {
@@ -56,6 +60,102 @@ struct HostMesh {
     m.link_neighbours();
     return m;
   }
+
+
+  // Read Triangle output (<prefix>.node + <prefix>.ele): points then triangles.
+  // Honours the 0/1 index base, skips attributes/markers, forces CCW order.
+  bool load_triangle(const std::string &prefix) {
+    points.clear();
+    tris.clear();
+    FILE *fn = fopen((prefix + ".node").c_str(), "r");
+    FILE *fe = fopen((prefix + ".ele").c_str(), "r");
+    bool ok = fn && fe;
+    if (ok) ok = read_nodes(fn) && read_elements(fe);
+    if (fn) fclose(fn);
+    if (fe) fclose(fe);
+    if (!ok) return false;
+    link_neighbours();
+    return true;
+  }
+
+  struct Check {
+    int not_ccw = 0, asym_nbr = 0, delaunay_bad = 0, boundary_edges = 0;
+    bool ok() const { return !not_ccw && !asym_nbr && !delaunay_bad; }
+  };
+
+  // Mesh sanity: orientation, neighbour symmetry, empty-circumcircle test.
+  Check validate() const {
+    Check c;
+    for (int t = 0; t < (int)tris.size(); ++t) {
+      const Triangle &T = tris[t];
+      Point a = points[T.v[0]], b = points[T.v[1]], d = points[T.v[2]];
+      if (orient(a, b, d) <= 0) ++c.not_ccw;
+      for (int i = 0; i < 3; ++i) {
+        int n = T.nbr[i];
+        if (n < 0) { ++c.boundary_edges; continue; }
+        const Triangle &N = tris[n];
+        int back = -1;
+        for (int k = 0; k < 3; ++k) if (N.nbr[k] == t) back = k;
+        if (back < 0) { ++c.asym_nbr; continue; }
+        if (n < t) continue; // test each interior edge once
+        Point opp = points[N.v[back]];
+        // relative tolerance: cocircular points are not violations
+        double scale = dist2(a, b) + dist2(b, d) + dist2(d, a);
+        if (incircle(a, b, d, opp) > 1e-9 * scale * scale) ++c.delaunay_bad;
+      }
+    }
+    return c;
+  }
+
+private:
+  static bool next_line(FILE *f, char *buf, int n) {
+    while (fgets(buf, n, f)) {
+      char *p = buf;
+      while (*p == ' ' || *p == '\t') ++p;
+      if (*p && *p != '#' && *p != '\n' && *p != '\r') return true;
+    }
+    return false;
+  }
+  int base_ = 1;
+  bool read_nodes(FILE *f) {
+    char buf[1024];
+    int n, dim, nattr, nmark;
+    if (!next_line(f, buf, sizeof buf) ||
+        sscanf(buf, "%d %d %d %d", &n, &dim, &nattr, &nmark) != 4 || dim != 2)
+      return false;
+    points.resize(n);
+    int first = 0;
+    for (int i = 0; i < n; ++i) {
+      if (!next_line(f, buf, sizeof buf)) return false;
+      int id;
+      double x, y;
+      if (sscanf(buf, "%d %lf %lf", &id, &x, &y) != 3) return false;
+      if (i == 0) first = id;
+      points[i] = Point{x, y};
+    }
+    base_ = first;
+    return true;
+  }
+  bool read_elements(FILE *f) {
+    char buf[1024];
+    int n, per, nattr;
+    if (!next_line(f, buf, sizeof buf) ||
+        sscanf(buf, "%d %d %d", &n, &per, &nattr) != 3 || per != 3)
+      return false;
+    tris.resize(n);
+    for (int i = 0; i < n; ++i) {
+      if (!next_line(f, buf, sizeof buf)) return false;
+      int id, a, b, c;
+      if (sscanf(buf, "%d %d %d %d", &id, &a, &b, &c) != 4) return false;
+      a -= base_; b -= base_; c -= base_;
+      int np = (int)points.size();
+      if (a < 0 || b < 0 || c < 0 || a >= np || b >= np || c >= np) return false;
+      if (orient(points[a], points[b], points[c]) < 0) std::swap(b, c);
+      tris[i] = Triangle{{a, b, c}, {-1, -1, -1}};
+    }
+    return true;
+  }
+public:
 
   double min_angle() const {
     double smallest = 180.0;
