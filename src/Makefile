@@ -1,11 +1,16 @@
 ARCH ?= sm_80
 CCBIN ?=     # host compiler for nvcc, when the system g++ is newer than nvcc accepts
-HEADERS = main.cu refine.cuh kernels.cuh mesh.cuh geometry.cuh
+TRIANGLE ?= ../baselines/bin/triangle
+HEADERS = triangle_io.hpp main.cu refine.cuh kernels.cuh mesh.cuh geometry.cuh
 
 dmr: $(HEADERS)
 	nvcc -O3 -std=c++17 -arch=$(ARCH) $(if $(CCBIN),-ccbin $(CCBIN)) -o dmr main.cu
 
-clean:
-	rm -f dmr
+check: check_mesh.cpp triangle_io.hpp mesh.cuh geometry.cuh
+	g++ -O2 -std=c++17 -o check_mesh check_mesh.cpp
+	TRIANGLE=$(TRIANGLE) ./check_mesh ../data/inputs/ply_file/*.poly
 
-.PHONY: clean
+clean:
+	rm -f dmr check_mesh
+
+.PHONY: clean check

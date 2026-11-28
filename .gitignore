@@ -36,3 +36,5 @@ baselines/output/
 data/inputs/poly/
 logs/gpu_baseline.log
 baselines/gDP2d/linux/obj/
+src/dmr
+src/check_mesh
