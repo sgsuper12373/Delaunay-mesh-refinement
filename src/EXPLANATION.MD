@@ -10,7 +10,7 @@ GPU code of the original benchmark: https://github.com/IntelligentSoftwareSystem
 
 ## Algorithm
 
-A triangle is bad if its smallest angle is below `MIN_ANGLE` (30°). Mesh-boundary edges (`nbr == -1`) are the segments. One round:
+A triangle is bad if its smallest angle is below the target angle (`--angle`, default 30°). Mesh-boundary edges (`nbr == -1`) are the segments. One round:
 
 1. **`find_bad`**: each thread tests one triangle.
 2. **`build_cavities`**: for each bad triangle, find the point to insert and the triangles it replaces.
