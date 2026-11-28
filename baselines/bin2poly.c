@@ -45,6 +45,14 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    // validate segment endpoints are valid 0-based vertex ids
+    for (int i = 0; i < 2 * m; i++)
+        if (ab[i] < 0 || ab[i] >= n)
+        {
+            fprintf(stderr, "segment %d has out-of-range vertex id %d (n=%d)\n", i / 2, ab[i], n);
+            return 1;
+        }
+
     fprintf(fo, "%d 2 0 0\n", n);
     for (int i = 0; i < n; i++)
         fprintf(fo, "%d %.9g %.9g\n", i, xy[2 * i], xy[2 * i + 1]); // 0-based

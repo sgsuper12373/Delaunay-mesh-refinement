@@ -31,3 +31,8 @@ build/
 logs/cpu_baseline.log
 baselines/bin/
 baselines/output/
+
+# ---- Generated .poly from binary datasets (~1.7 GB) ----
+data/inputs/poly/
+logs/gpu_baseline.log
+baselines/gDP2d/linux/obj/
