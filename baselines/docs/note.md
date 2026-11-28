@@ -61,3 +61,21 @@
 - hole list 
 
 ## section 3
+# GPU baseline: gDP2d
+
+- Source: https://github.com/chenzhenghai/gDP2d (2020 version, Chen, Tan & Ong; papers: I3D 2017 + arXiv 2007.00324)
+  - Vendored into `baselines/gDP2d/` (nested `.git` removed; its `input_realworld/` was identical to our `data/inputs/input/`, so removed)
+  - Upstream is Windows / VS2017 / CUDA 9; upstream files are left untouched
+- Linux port in `baselines/gDP2d/linux/`
+  - `main.cpp`: CLI, reads `.poly` or binary `<name>_vertex.txt`, CDT with Triangle (`pzQnc`, as upstream), then `GPU_Refine_Quality`
+  - `helper_timer.h`: replaces the CUDA Samples header (not in the toolkit)
+  - `Makefile`: needs `-rdc=true` (kernels in `cudaMesh.cu` are launched from other `.cu` files), `-include thrust/pair.h` for newer Thrust, `-D__int64="long long"` for `triangle.cpp`
+  - Arch: auto from `nvidia-smi` on a GPU node, else `sm_80` + PTX
+- Bhavani: GPUs are A30 (node001-003, sm_80) and L40 (node004, sm_89); `nvcc` only via `module load cuda/11.3`, which rejects gcc 12 -> use `HOSTCXX=/usr/bin/g++` (gcc 8.5). The run script does this automatically
+- Commands
+  - `sbatch baselines/run_gpu_baseline.sh [min_angle=20] [name ...]` (results in `baselines/output/gdp2d/<name>/`, `summary.csv`, `logs/gpu_baseline.log`)
+  - Direct: `bin/gdp2d <file.poly> -q 20 [-s max_edge] [-o outdir] [--chew] [--old]`
+- Comparison caveats vs Triangle CPU baseline
+  - gDP2d triangulates the whole convex hull (`c` switch); our CPU run uses `-pq20` without `-c`, which removes triangles outside the segments, so triangle counts differ. Use `triangle -pcq20` for an apples-to-apples count
+  - Upstream real-world experiments use max edge length 0.12 (`SIZE=0.12`); default here is 0 (no size bound)
+  - Reported refine time excludes file reading and the CPU CDT (both printed separately)

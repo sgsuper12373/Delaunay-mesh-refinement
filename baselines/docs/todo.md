@@ -14,11 +14,12 @@
 - [ ] Write Python checker: triangle count, min angle, Delaunay violations (same code for Triangle and our output)
 
 ## GPU baseline (A100, HPC)
-- [ ] Confirm CUDA module/version on the HPC
-- [ ] Set up gDel2D (build with `-arch=sm_80`)
-- [ ] Time gDel2D on the initial triangulation
+- [x] Confirm CUDA module/version on the HPC (Bhavani: `cuda/11.3` + `/usr/bin/g++`, A30/L40 GPUs)
+- [x] Set up gDP2d (GPU constrained Delaunay refinement) with a Linux build in `gDP2d/linux/`
+- [x] `run_gpu_baseline.sh` writing timings to `logs/`
+- [ ] Verify gDP2d output (job 17078) and run all datasets
+- [ ] Optional: gDel2D for the initial triangulation only
 - [ ] Write naive GPU refinement kernel (one thread per bad triangle, global locks) as second baseline
-- [ ] `run_gpu_baseline.sh` writing timings to `logs/`
 
 ## Comparison
 - [ ] Compare our algorithm vs Triangle: time, triangle count, min angle
