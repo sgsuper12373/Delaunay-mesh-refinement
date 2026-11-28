@@ -90,7 +90,7 @@ int main(int argc, char **argv)
     printf("done:  %zu points (+%d), %zu triangles, %d rounds, %.1f ms\n",
            mesh.points.size(), stats.points_added, mesh.tris.size(), stats.rounds, ms);
     printf("       smallest angle %.2f deg, %d triangles still below %.1f deg%s\n",
-           mesh.min_angle(), mesh.count_bad(MIN_ANGLE), MIN_ANGLE,
+           mesh.min_angle(), mesh.count_bad(prm.min_angle), prm.min_angle,
            stats.out_of_room ? " (stopped: out of room, mesh may be incomplete)" : "");
     printf("       (at 30 degrees refinement is not proven to end: some bad triangles may remain)\n");
     mesh.link_neighbours();
