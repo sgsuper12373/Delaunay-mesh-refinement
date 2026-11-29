@@ -5,7 +5,7 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --gres=gpu:1
 #SBATCH --mem=8G
-#SBATCH --time=00:30:00
+#SBATCH --time=04:00:00
 #SBATCH --output=dmr-%j.out
 #SBATCH --error=dmr-%j.err
 
@@ -29,7 +29,11 @@ if ldd "$DMR" 2>&1 | grep -q "not found"; then
   echo "src/dmr was built elsewhere: rebuild it on this cluster's login node" >&2; exit 1
 fi
 
-IN=data/inputs/ply_file
+# Same test set as the baselines: converted datasets (1.2M, made by run_*_baseline.sh)
+# plus the small PSLGs.
+shopt -s nullglob
+FILES=(data/inputs/poly/*.poly data/inputs/ply_file/*.poly)
+[ ${#FILES[@]} -gt 0 ] || { echo "no .poly files under data/inputs/{poly,ply_file}" >&2; exit 1; }
 OUT="${OUT:-data/output}"
 SUMMARY="$OUT/summary.csv"
 mkdir -p "$OUT" # Create output directory if not already there. 
@@ -37,6 +41,7 @@ echo "host=$(hostname) job=${SLURM_JOB_ID:-local} start=$(date -Is)"
 command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader || true
 
 ONLY=("$@")
+ANGLE="${ANGLE:-30}"   # same 30 degree target as the baselines (run_*_baseline.sh)
 PARAMS=""
 [ -n "${ANGLE:-}" ]      && PARAMS="$PARAMS --angle $ANGLE"
 [ -n "${MAX_ROUNDS:-}" ] && PARAMS="$PARAMS --max-rounds $MAX_ROUNDS"
@@ -47,7 +52,7 @@ echo "dmr params:${PARAMS:- (defaults)} ${EXTRA:-}"
 [ -f "$SUMMARY" ] || echo "date,job,name,params,status,points_in,tris_in,points_out,tris_out,rounds,ms,min_angle_out,bad_left,delaunay_viol_after" > "$SUMMARY"
 
 FAIL=0
-for f in "$IN"/*.poly; do
+for f in "${FILES[@]}"; do
   name=$(basename "$f" .poly)
   if [ ${#ONLY[@]} -gt 0 ] && [[ ! " ${ONLY[*]} " =~ " $name " ]]; then continue; fi
   dir="$OUT/$name"; rm -rf "$dir"; mkdir -p "$dir"
