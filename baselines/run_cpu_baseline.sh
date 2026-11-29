@@ -13,14 +13,14 @@
 #
 # Build first (login node): bash baselines/build.sh
 # Bhavani cluster (SLURM), submit from the repo root or from baselines/:
-#   sbatch baselines/run_cpu_baseline.sh            # all test files, min angle 20
-#   sbatch baselines/run_cpu_baseline.sh 25         # min angle 25
+#   sbatch baselines/run_cpu_baseline.sh            # all test files, min angle 30
+#   sbatch baselines/run_cpu_baseline.sh 20         # min angle 20
 #   sbatch baselines/run_cpu_baseline.sh 20 1.2M a  # only the named files
 #   (add e.g. --partition=<name> / --account=<name> on the sbatch line if needed)
 # Locally:
-#   bash baselines/run_cpu_baseline.sh [min_angle=20] [name ...]
+#   bash baselines/run_cpu_baseline.sh [min_angle=30] [name ...]
 #
-# Env overrides: MODULES="gcc/12.2" (modules to load), CONVERT=1 (regenerate
+# Env overrides: TLIM=600 (per-file timeout in seconds; angles above ~20.7 may not terminate), MODULES="gcc/12.2" (modules to load), CONVERT=1 (regenerate
 # data/inputs/poly/*.poly from the binary files even if they exist).
 set -euo pipefail
 
@@ -36,7 +36,7 @@ cd "$BASE"
 
 if [ -n "${MODULES:-}" ] && command -v module >/dev/null 2>&1; then module load $MODULES; fi
 
-ANG=${1:-20}; shift || true
+ANG=${1:-30}; shift || true
 ONLY=("$@")
 DATA=../data/inputs
 BIN_IN=$DATA/input          # binary *_vertex.txt / *_constraint.txt
@@ -71,7 +71,14 @@ done
 FILES=("$POLY_IN"/*.poly "$DATA"/ply_file/*.poly)
 [ ${#FILES[@]} -gt 0 ] || { echo "no .poly files found under $DATA" >&2; exit 1; }
 
-[ -f "$SUMMARY" ] || echo "date,job,host,name,min_angle,status,wall_s,maxrss_kb,in_vertices,out_vertices,triangles,segments" > "$SUMMARY"
+# Phase times come from Triangle's own timers (-V, built without NO_TIMER), in ms:
+# read = input, cdt = Delaunay + segment recovery + holes, refine = quality
+# refinement (comparable to gdp2d refine_ms / dmr ms), write = output files.
+HEADER="date,job,host,name,min_angle,status,wall_s,maxrss_kb,in_vertices,out_vertices,triangles,segments,read_ms,cdt_ms,refine_ms,write_ms"
+if [ -f "$SUMMARY" ] && [ "$(head -1 "$SUMMARY")" != "$HEADER" ]; then
+  mv "$SUMMARY" "$SUMMARY.old-$(date +%Y%m%d-%H%M%S)"   # older column layout: keep it aside
+fi
+[ -f "$SUMMARY" ] || echo "$HEADER" > "$SUMMARY"
 
 TIME=/usr/bin/time; [ -x "$TIME" ] || TIME=""
 FAIL=0
@@ -88,20 +95,27 @@ for f in "${FILES[@]}"; do
   t0=$(date +%s.%N); rss=""; status=ok
   # -p PSLG, -q min angle, -V statistics (written to run.log)
   if [ -n "$TIME" ]; then
-    $TIME -f "%M" -o "$dir/rss.txt" bin/triangle -pq"$ANG" -V "$dir/$name.poly" > "$dir/run.log" 2>&1 || status=fail
+    $TIME -f "%M" -o "$dir/rss.txt" timeout "${TLIM:-600}" bin/triangle -pq"$ANG" -V "$dir/$name.poly" > "$dir/run.log" 2>&1 || status=fail
     rss=$(tail -1 "$dir/rss.txt" 2>/dev/null || true)
   else
-    bin/triangle -pq"$ANG" -V "$dir/$name.poly" > "$dir/run.log" 2>&1 || status=fail
+    timeout "${TLIM:-600}" bin/triangle -pq"$ANG" -V "$dir/$name.poly" > "$dir/run.log" 2>&1 || status=fail
   fi
   t1=$(date +%s.%N)
   wall=$(awk -v a="$t0" -v b="$t1" 'BEGIN{printf "%.2f", b-a}')
 
   get() { grep -m1 "$1" "$dir/run.log" | awk -F: '{gsub(/ /,"",$2); print $2}'; }
   inv=$(get "Input vertices"); outv=$(get "Mesh vertices"); tri=$(get "Mesh triangles"); seg=$(get "Mesh subsegments")
+  # ms <phase>: Triangle's "<phase> milliseconds: N" line, empty if absent (e.g. no -V timers).
+  ms() { awk -v p="$1 milliseconds:" 'index($0, p) == 1 {print $NF; exit}' "$dir/run.log"; }
+  ref=$(ms Quality); wr=$(ms Output); tot=$(ms "Total running"); cdt=""; rd=""
+  if [ -n "$tot" ]; then
+    cdt=$(( $(ms Delaunay)+0 + $(ms Segment)+0 + $(ms Hole)+0 ))
+    rd=$(( tot - cdt - ${ref:-0} - ${wr:-0} ))
+  fi
   [ "$status" = ok ] || { FAIL=$((FAIL+1)); tail -5 "$dir/run.log" >&2; }
 
-  echo "$name: $status wall=${wall}s maxrss=${rss:-?}KB in=$inv out=$outv tris=$tri"
-  echo "$(date -Is),${SLURM_JOB_ID:-local},$(hostname),$name,$ANG,$status,$wall,$rss,$inv,$outv,$tri,$seg" >> "$SUMMARY"
+  echo "$name: $status wall=${wall}s refine=${ref:-?}ms cdt=${cdt}ms maxrss=${rss:-?}KB in=$inv out=$outv tris=$tri"
+  echo "$(date -Is),${SLURM_JOB_ID:-local},$(hostname),$name,$ANG,$status,$wall,$rss,$inv,$outv,$tri,$seg,$rd,$cdt,$ref,$wr" >> "$SUMMARY"
   echo "$name triangle q=$ANG wall=${wall}s maxrss=${rss:-?}KB status=$status" >> "$LOG"
 done
 

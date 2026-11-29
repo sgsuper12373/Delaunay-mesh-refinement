@@ -13,15 +13,15 @@
 # every .poly test file under data/inputs/, results in baselines/output/gdp2d/<name>/.
 #
 # Bhavani cluster (SLURM, A30 / L40 GPUs), submit from the repo root or baselines/:
-#   sbatch baselines/run_gpu_baseline.sh               # all test files, min angle 20
-#   sbatch baselines/run_gpu_baseline.sh 25            # min angle 25
+#   sbatch baselines/run_gpu_baseline.sh               # all test files, min angle 30
+#   sbatch baselines/run_gpu_baseline.sh 20            # min angle 20
 #   sbatch baselines/run_gpu_baseline.sh 20 1.2M a     # only the named files
 #   sbatch -p gpu04 baselines/run_gpu_baseline.sh      # pick a partition/node (gpu04 = L40)
 # Build first (login node): bash baselines/build.sh
 # Locally (needs an NVIDIA GPU + nvcc):
-#   bash baselines/run_gpu_baseline.sh [min_angle=20] [name ...]
+#   bash baselines/run_gpu_baseline.sh [min_angle=30] [name ...]
 #
-# Env overrides: SIZE=0.12 (max edge length, 0 = none), EXTRA="--chew --old"
+# Env overrides: TLIM=600 (per-file timeout in seconds; angles above ~20.7 may not terminate), SIZE=0.12 (max edge length, 0 = none), EXTRA="--chew --old"
 # (extra gdp2d flags), CUDA_MODULE=cuda/11.3.
 set -euo pipefail
 
@@ -46,7 +46,7 @@ for b in bin/gdp2d bin/bin2poly; do
   fi
 done
 
-ANG=${1:-20}; shift || true
+ANG=${1:-30}; shift || true
 ONLY=("$@")
 SIZE=${SIZE:-0}
 DATA=../data/inputs
@@ -79,7 +79,7 @@ for f in "${FILES[@]}"; do
   echo "=== $name (q=$ANG size=$SIZE) ==="
   status=ok
   # shellcheck disable=SC2086
-  bin/gdp2d "$f" -q "$ANG" -s "$SIZE" -o "$dir" ${EXTRA:-} > "$dir/run.log" 2>&1 || status=fail
+  timeout "${TLIM:-600}" bin/gdp2d "$f" -q "$ANG" -s "$SIZE" -o "$dir" ${EXTRA:-} > "$dir/run.log" 2>&1 || status=fail
   r=$(grep -m1 '^RESULT' "$dir/run.log" || true)
   kv() { sed -n "s/.* $1=\([^ ]*\).*/\1/p" <<< "$r"; }
   gpu=$(sed -n 's/.*gpu="\(.*\)"/\1/p' <<< "$r")
