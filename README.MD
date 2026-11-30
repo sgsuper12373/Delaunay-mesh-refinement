@@ -9,9 +9,6 @@ GPU Programming course project. We refine a 2D constrained Delaunay mesh on the 
 - **CPU Baseline** : Triangle [link](https://www.netlib.org/voronoi/triangle.zip)
 - **GPU Baseline** : gDP2d [link](https://github.com/chenzhenghai/gDP2d)
 
-**Note** : See Baselines/note.md for more details 
-
-
 
 ## Inputs 
 - For All three algorithm same input format PSLG(Plan stright line graph) is used 

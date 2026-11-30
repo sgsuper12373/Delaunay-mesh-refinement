@@ -22,3 +22,15 @@ A triangle is bad if its smallest angle is below the target angle (`--angle`, de
 4. **`retriangulate`**: a cavity that won all its triangles is replaced by a fan of triangles from the new point to its boundary edges.
 
 `refine()` repeats rounds until no bad triangle is left, a round inserts nothing  or `MAX_ROUNDS` is reached.
+
+## How it relates to other algorithms and code?
+
+- **Chew's algorithm**: same core. A bad triangle (angle below 30 degree) is fixed by inserting its circumcenter and re-triangulating the cavity (Bowyer-Watson).
+  - Difference: Chew proves 30 degree only for a uniform mesh. Our mesh is graded, so 30 degree has no termination proof, hence `MAX_ROUNDS`.
+- **Ruppert's algorithm**: same boundary rule. If the new point lies in a segment's diametral circle, the segment is split at its midpoint instead.
+  - Difference: Ruppert splits a segment encroached by *any* vertex. We only test the new point and only against segments on the cavity's triangles. The midpoint is not tested again.
+- **Galois DMR (CPU)**: same algorithm structure: the obtuse walk, the cavity grown by BFS and segments handled as elements to split.
+  - Difference: Galois runs threads speculatively and rolls back on conflict. We never roll back: cavities are planned first and only winners write.
+- **LonestarGPU DMR (Nasre et al.)**: same GPU scheme: rounds of find bad -> build cavities -> mark triangles with a cavity id -> only cavities that own all their triangles re-triangulate.
+  - Difference: we mark triangles with atomics (`atomicMin`, lowest id wins). The paper avoids atomics and uses plain writes with an extra priority-check phase.
+  - Downside: ids follow triangle order, so on a grid only a few cavities win per round.
