@@ -1,0 +1,51 @@
+==========================================
+SLURM_CLUSTER_NAME = madhava
+SLURM_JOB_ACCOUNT = anju
+SLURM_JOB_ID = 105569
+SLURM_JOB_NAME = dmr
+SLURM_JOB_NODELIST = gpu04
+SLURM_JOB_USER = b112301032-avirupmandal
+SLURM_JOB_UID = 2193
+SLURM_JOB_PARTITION = gpu
+SLURM_TASK_PID = 980641
+SLURM_SUBMIT_DIR = /home/b112301032-avirupmandal/Delaunay-mesh-refinement
+SLURM_CPUS_ON_NODE = 1
+SLURM_NTASKS = 1
+SLURM_TASK_PID = 980641
+==========================================
+host=gpu04 job=105569 start=2026-11-30T07:32:54+05:30
+NVIDIA H100 PCIe, 550.54.15, 81559 MiB
+dmr params: --angle 30 
+=== 1.2M ===
+1.2M: --angle 30 ok points 1222997->2712840 tris 1031203->3885735 rounds=329 208.1ms minang=0.09 bad_left=1425 delaunay_viol=7
+=== a ===
+a: --angle 30 ok points 61->92 tris 61->108 rounds=10 2.3ms minang=30.06 bad_left=0 delaunay_viol=0
+=== bicycle_seat ===
+bicycle_seat: --angle 30 ok points 134->134 tris 210->210 rounds=0 1.0ms minang=32.12 bad_left=0 delaunay_viol=0
+=== box ===
+box: --angle 30 ok points 12->12 tris 12->12 rounds=0 0.6ms minang=45.00 bad_left=0 delaunay_viol=0
+=== double_hex ===
+double_hex: --angle 30 ok points 96->217 tris 98->340 rounds=33 4.7ms minang=30.04 bad_left=0 delaunay_viol=0
+=== mesh01 ===
+mesh01: --angle 30 ok points 4->4 tris 2->2 rounds=0 2.7ms minang=45.00 bad_left=0 delaunay_viol=0
+=== mesh02 ===
+mesh02: --angle 30 ok points 22->22 tris 30->30 rounds=0 0.7ms minang=45.00 bad_left=0 delaunay_viol=0
+=== mesh03 ===
+mesh03: --angle 30 ok points 28->28 tris 26->26 rounds=0 1.0ms minang=45.00 bad_left=0 delaunay_viol=0
+=== mesh04 ===
+mesh04: --angle 30 ok points 40->40 tris 38->38 rounds=0 0.6ms minang=45.00 bad_left=0 delaunay_viol=0
+=== mesh05 ===
+mesh05: --angle 30 ok points 12->12 tris 12->12 rounds=0 0.8ms minang=45.00 bad_left=0 delaunay_viol=0
+=== mesh06 ===
+mesh06: --angle 30 ok points 32->32 tris 32->32 rounds=0 0.9ms minang=45.00 bad_left=0 delaunay_viol=0
+=== mesh07 ===
+mesh07: --angle 30 ok points 155->368 tris 229->565 rounds=20 2.9ms minang=30.01 bad_left=0 delaunay_viol=0
+=== mesh08 ===
+mesh08: --angle 30 ok points 46->46 tris 56->56 rounds=0 0.7ms minang=42.27 bad_left=0 delaunay_viol=0
+=== mesh09 ===
+mesh09: --angle 30 ok points 24->54 tris 27->74 rounds=15 2.2ms minang=30.23 bad_left=0 delaunay_viol=0
+=== shape ===
+shape: --angle 30 ok points 22->54 tris 24->77 rounds=15 2.4ms minang=30.45 bad_left=0 delaunay_viol=0
+=== square_circle_hole ===
+square_circle_hole: --angle 30 ok points 826->826 tris 1517->1517 rounds=0 0.6ms minang=37.45 bad_left=0 delaunay_viol=0
+done 2026-11-30T07:35:13+05:30, failures=0, summary: data/output/summary.csv

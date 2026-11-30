@@ -7,19 +7,6 @@
 #SBATCH --time=04:00:00
 #SBATCH --output=triangle-baseline-%j.out
 #SBATCH --error=triangle-baseline-%j.err
-#
-# CPU baseline: run Triangle (Ruppert refinement) on every .poly test file under
-# data/inputs/ and store the results in baselines/output/triangle/<name>/.
-#
-# Build first (login node): bash baselines/build.sh
-# Bhavani cluster (SLURM), submit from the repo root or from baselines/:
-#   sbatch baselines/run_cpu_baseline.sh            # all test files, min angle 30
-#   sbatch baselines/run_cpu_baseline.sh 20         # min angle 20
-#   sbatch baselines/run_cpu_baseline.sh 20 1.2M a  # only the named files
-#   (add e.g. --partition=<name> / --account=<name> on the sbatch line if needed)
-# Locally:
-#   bash baselines/run_cpu_baseline.sh [min_angle=30] [name ...]
-#
 # Env overrides: TLIM=600 (per-file timeout in seconds; angles above ~20.7 may not terminate), MODULES="gcc/12.2" (modules to load), CONVERT=1 (regenerate
 # data/inputs/poly/*.poly from the binary files even if they exist).
 set -euo pipefail
@@ -67,13 +54,12 @@ for v in "$BIN_IN"/*_vertex.txt; do
   fi
 done
 
-# 2) Collect all test .poly files (converted datasets + small PSLGs in ply_file/).
+# Collect all test .poly files (converted datasets + small PSLGs in ply_file/).
 FILES=("$POLY_IN"/*.poly "$DATA"/ply_file/*.poly)
 [ ${#FILES[@]} -gt 0 ] || { echo "no .poly files found under $DATA" >&2; exit 1; }
 
 # Phase times come from Triangle's own timers (-V, built without NO_TIMER), in ms:
 # read = input, cdt = Delaunay + segment recovery + holes, refine = quality
-# refinement (comparable to gdp2d refine_ms / dmr ms), write = output files.
 HEADER="date,job,host,name,min_angle,status,wall_s,maxrss_kb,in_vertices,out_vertices,triangles,segments,read_ms,cdt_ms,refine_ms,write_ms"
 if [ -f "$SUMMARY" ] && [ "$(head -1 "$SUMMARY")" != "$HEADER" ]; then
   mv "$SUMMARY" "$SUMMARY.old-$(date +%Y%m%d-%H%M%S)"   # older column layout: keep it aside

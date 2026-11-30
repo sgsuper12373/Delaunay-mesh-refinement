@@ -1,0 +1,49 @@
+==========================================
+SLURM_CLUSTER_NAME = madhava
+SLURM_JOB_ACCOUNT = anju
+SLURM_JOB_ID = 105648
+SLURM_JOB_NAME = triangle-baseline
+SLURM_JOB_NODELIST = cn01
+SLURM_JOB_USER = b112301032-avirupmandal
+SLURM_JOB_UID = 2193
+SLURM_JOB_PARTITION = standard
+SLURM_TASK_PID = 278800
+SLURM_SUBMIT_DIR = /home/b112301032-avirupmandal/Delaunay-mesh-refinement
+SLURM_CPUS_ON_NODE = 2
+SLURM_NTASKS = 1
+SLURM_TASK_PID = 278800
+==========================================
+host=cn01 job=105648 min_angle=30 start=2026-11-30T07:53:25+05:30
+=== 1.2M (q=30) ===
+1.2M: ok wall=8.62s refine=3848ms cdt=1724ms maxrss=?KB in=1177332 out=1707586 tris=2906031
+=== a (q=30) ===
+a: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=29 out=76 tris=87
+=== bicycle_seat (q=30) ===
+bicycle_seat: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=134 out=134 tris=210
+=== box (q=30) ===
+box: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=8 out=0 tris=0
+=== double_hex (q=30) ===
+double_hex: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=96 out=217 tris=340
+=== mesh01 (q=30) ===
+mesh01: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=4 out=4 tris=2
+=== mesh02 (q=30) ===
+mesh02: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=22 out=22 tris=30
+=== mesh03 (q=30) ===
+mesh03: ok wall=0.05s refine=0ms cdt=0ms maxrss=?KB in=28 out=28 tris=26
+=== mesh04 (q=30) ===
+mesh04: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=40 out=40 tris=38
+=== mesh05 (q=30) ===
+mesh05: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=12 out=12 tris=12
+=== mesh06 (q=30) ===
+mesh06: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=32 out=32 tris=32
+=== mesh07 (q=30) ===
+mesh07: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=48 out=450 tris=733
+=== mesh08 (q=30) ===
+mesh08: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=46 out=46 tris=56
+=== mesh09 (q=30) ===
+mesh09: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=8 out=8 tris=7
+=== shape (q=30) ===
+shape: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=16 out=43 tris=60
+=== square_circle_hole (q=30) ===
+square_circle_hole: ok wall=0.04s refine=0ms cdt=0ms maxrss=?KB in=826 out=826 tris=1517
+done 2026-11-30T07:53:40+05:30, failures=0, summary: /home/b112301032-avirupmandal/Delaunay-mesh-refinement/baselines/output/triangle/summary.csv

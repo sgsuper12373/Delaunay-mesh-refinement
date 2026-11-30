@@ -1,0 +1,6 @@
+input: /home/b112301032-avirupmandal/Delaunay-mesh-refinement/data/inputs/ply_file/square_circle_hole.poly, Delaunay triangulation by Triangle (-pD)
+start: 826 points, 1517 triangles, 135 boundary edges, smallest angle 37.45 deg, 0 below 30.0 deg
+check: 0 not CCW, 0 asymmetric neighbours, 0 Delaunay violations -> OK
+done:  826 points (+0), 1517 triangles, 0 rounds, 0.6 ms
+       smallest angle 37.45 deg, 0 triangles still below 30.0 deg
+after: 0 not CCW, 0 asymmetric neighbours, 0 Delaunay violations

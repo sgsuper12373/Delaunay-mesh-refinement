@@ -23,10 +23,9 @@ inline std::string basename_noext(const std::string &path) {
   return d == std::string::npos ? b : b.substr(0, d);
 }
 
-// -pDQ : PSLG, conforming Delaunay, quiet; triangles outside segments/holes
+// -pDQ : PSLG, conforming Delaunay, triangles outside segments/holes
 // are removed so the domain boundary is exactly the nbr == -1 edges.
 // hull=true adds -c (mesh the convex hull) for open outlines.
-// If the first attempt yields no triangles, retry with the hull.
 inline bool mesh_from_poly(const std::string &poly, const std::string &triangle,
                            HostMesh &mesh, bool hull, bool *used_hull) {
   char tmpl[] = "/tmp/dmr_XXXXXX";

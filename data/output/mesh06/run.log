@@ -1,0 +1,6 @@
+input: /home/b112301032-avirupmandal/Delaunay-mesh-refinement/data/inputs/ply_file/mesh06.poly, Delaunay triangulation by Triangle (-pD)
+start: 32 points, 32 triangles, 32 boundary edges, smallest angle 45.00 deg, 0 below 30.0 deg
+check: 0 not CCW, 0 asymmetric neighbours, 0 Delaunay violations -> OK
+done:  32 points (+0), 32 triangles, 0 rounds, 0.9 ms
+       smallest angle 45.00 deg, 0 triangles still below 30.0 deg
+after: 0 not CCW, 0 asymmetric neighbours, 0 Delaunay violations

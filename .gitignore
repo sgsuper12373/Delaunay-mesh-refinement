@@ -38,3 +38,4 @@ logs/gpu_baseline.log
 baselines/gDP2d/linux/obj/
 src/dmr
 src/check_mesh
+data/output/1.2M/*.obj

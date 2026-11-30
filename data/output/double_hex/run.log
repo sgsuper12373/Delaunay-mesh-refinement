@@ -1,0 +1,39 @@
+input: /home/b112301032-avirupmandal/Delaunay-mesh-refinement/data/inputs/ply_file/double_hex.poly, Delaunay triangulation by Triangle (-pD)
+start: 96 points, 98 triangles, 96 boundary edges, smallest angle 5.55 deg, 88 below 30.0 deg
+check: 0 not CCW, 0 asymmetric neighbours, 0 Delaunay violations -> OK
+round   1:      88 bad,      4 inserted,      106 triangles
+round   2:      87 bad,      3 inserted,      112 triangles
+round   3:      87 bad,      3 inserted,      118 triangles
+round   4:      85 bad,      3 inserted,      124 triangles
+round   5:      85 bad,      5 inserted,      134 triangles
+round   6:      83 bad,      4 inserted,      142 triangles
+round   7:      81 bad,      3 inserted,      148 triangles
+round   8:      78 bad,      3 inserted,      154 triangles
+round   9:      75 bad,      3 inserted,      160 triangles
+round  10:      73 bad,      2 inserted,      164 triangles
+round  11:      71 bad,      1 inserted,      166 triangles
+round  12:      72 bad,      3 inserted,      172 triangles
+round  13:      70 bad,      3 inserted,      178 triangles
+round  14:      70 bad,      2 inserted,      182 triangles
+round  15:      68 bad,      3 inserted,      188 triangles
+round  16:      64 bad,      4 inserted,      196 triangles
+round  17:      66 bad,      3 inserted,      202 triangles
+round  18:      63 bad,      5 inserted,      212 triangles
+round  19:      60 bad,      2 inserted,      216 triangles
+round  20:      56 bad,      5 inserted,      226 triangles
+round  21:      54 bad,      4 inserted,      234 triangles
+round  22:      54 bad,      5 inserted,      244 triangles
+round  23:      51 bad,      6 inserted,      256 triangles
+round  24:      44 bad,      9 inserted,      274 triangles
+round  25:      38 bad,      6 inserted,      286 triangles
+round  26:      34 bad,      4 inserted,      294 triangles
+round  27:      31 bad,      5 inserted,      304 triangles
+round  28:      24 bad,      4 inserted,      312 triangles
+round  29:      18 bad,      2 inserted,      316 triangles
+round  30:      18 bad,      3 inserted,      322 triangles
+round  31:      13 bad,      5 inserted,      332 triangles
+round  32:       7 bad,      3 inserted,      338 triangles
+round  33:       2 bad,      1 inserted,      340 triangles
+done:  217 points (+121), 340 triangles, 33 rounds, 4.7 ms
+       smallest angle 30.04 deg, 0 triangles still below 30.0 deg
+after: 0 not CCW, 0 asymmetric neighbours, 0 Delaunay violations

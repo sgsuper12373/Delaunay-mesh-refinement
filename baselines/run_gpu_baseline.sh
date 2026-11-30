@@ -8,19 +8,6 @@
 #SBATCH --time=04:00:00
 #SBATCH --output=gdp2d-baseline-%j.out
 #SBATCH --error=gdp2d-baseline-%j.err
-#
-# GPU baseline: gDP2d (Chen, Tan & Ong, GPU constrained Delaunay refinement) on
-# every .poly test file under data/inputs/, results in baselines/output/gdp2d/<name>/.
-#
-# Bhavani cluster (SLURM, A30 / L40 GPUs), submit from the repo root or baselines/:
-#   sbatch baselines/run_gpu_baseline.sh               # all test files, min angle 30
-#   sbatch baselines/run_gpu_baseline.sh 20            # min angle 20
-#   sbatch baselines/run_gpu_baseline.sh 20 1.2M a     # only the named files
-#   sbatch -p gpu04 baselines/run_gpu_baseline.sh      # pick a partition/node (gpu04 = L40)
-# Build first (login node): bash baselines/build.sh
-# Locally (needs an NVIDIA GPU + nvcc):
-#   bash baselines/run_gpu_baseline.sh [min_angle=30] [name ...]
-#
 # Env overrides: TLIM=600 (per-file timeout in seconds; angles above ~20.7 may not terminate), SIZE=0.12 (max edge length, 0 = none), EXTRA="--chew --old"
 # (extra gdp2d flags), CUDA_MODULE=cuda/11.3.
 set -euo pipefail

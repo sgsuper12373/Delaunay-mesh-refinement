@@ -1,0 +1,26 @@
+==========================================
+SLURM_CLUSTER_NAME = madhava
+SLURM_JOB_ACCOUNT = anju
+SLURM_JOB_ID = 105649
+SLURM_JOB_NAME = gdp2d-baseline
+SLURM_JOB_NODELIST = gpu01
+SLURM_JOB_USER = b112301032-avirupmandal
+SLURM_JOB_UID = 2193
+SLURM_JOB_PARTITION = gpu
+SLURM_TASK_PID = 2596558
+SLURM_SUBMIT_DIR = /home/b112301032-avirupmandal/Delaunay-mesh-refinement
+SLURM_CPUS_ON_NODE = 4
+SLURM_NTASKS = 1
+SLURM_TASK_PID = 2596558
+==========================================
+host=gpu01 job=105649 min_angle=30 size=0 start=2026-11-30T07:53:26+05:30
+NVIDIA H100 PCIe, 550.54.15, 81559 MiB
+=== mesh08 (q=30 size=0) ===
+mesh08: ok refine=21.1ms cdt=0.1ms in=46 out=130 tris=197 minang=15.5390
+=== mesh09 (q=30 size=0) ===
+mesh09: ok refine=20.3ms cdt=0.0ms in=8 out=37 tris=46 minang=26.5650
+=== shape (q=30 size=0) ===
+shape: ok refine=29.4ms cdt=0.0ms in=16 out=71 tris=105 minang=30.0281
+=== square_circle_hole (q=30 size=0) ===
+square_circle_hole: ok refine=5.7ms cdt=0.5ms in=826 out=826 tris=1517 minang=37.4500
+done 2026-11-30T07:53:54+05:30, failures=0, summary: /home/b112301032-avirupmandal/Delaunay-mesh-refinement/baselines/output/gdp2d/summary.csv

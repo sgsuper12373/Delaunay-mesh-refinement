@@ -1,0 +1,26 @@
+input: /home/b112301032-avirupmandal/Delaunay-mesh-refinement/data/inputs/ply_file/mesh07.poly, Delaunay triangulation by Triangle (-pD)
+start: 155 points, 229 triangles, 85 boundary edges, smallest angle 23.11 deg, 101 below 30.0 deg
+check: 0 not CCW, 0 asymmetric neighbours, 0 Delaunay violations -> OK
+round   1:     101 bad,     15 inserted,      250 triangles
+round   2:      98 bad,     17 inserted,      276 triangles
+round   3:      95 bad,     18 inserted,      301 triangles
+round   4:      78 bad,     16 inserted,      326 triangles
+round   5:      73 bad,     19 inserted,      355 triangles
+round   6:      73 bad,     18 inserted,      381 triangles
+round   7:      69 bad,     16 inserted,      406 triangles
+round   8:      70 bad,     17 inserted,      435 triangles
+round   9:      58 bad,     15 inserted,      460 triangles
+round  10:      45 bad,     17 inserted,      489 triangles
+round  11:      35 bad,      9 inserted,      505 triangles
+round  12:      23 bad,      9 inserted,      519 triangles
+round  13:      20 bad,      7 inserted,      529 triangles
+round  14:      17 bad,      7 inserted,      542 triangles
+round  15:      12 bad,      6 inserted,      554 triangles
+round  16:       5 bad,      2 inserted,      557 triangles
+round  17:       3 bad,      2 inserted,      560 triangles
+round  18:       1 bad,      1 inserted,      562 triangles
+round  19:       2 bad,      1 inserted,      563 triangles
+round  20:       1 bad,      1 inserted,      565 triangles
+done:  368 points (+213), 565 triangles, 20 rounds, 2.9 ms
+       smallest angle 30.01 deg, 0 triangles still below 30.0 deg
+after: 0 not CCW, 0 asymmetric neighbours, 0 Delaunay violations
